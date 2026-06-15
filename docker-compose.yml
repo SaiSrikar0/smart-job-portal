@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: sjp-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - sjp-network
+
+  ai-service:
+    build: ./ai-service
+    container_name: sjp-ai-service
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+    networks:
+      - sjp-network
+
+  backend:
+    build: ./backend
+    container_name: sjp-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - NODE_ENV=production
+      - MONGO_URI=mongodb://mongodb:27017/smart-job-portal
+      - JWT_SECRET=supersecretkeyforjwttokenschangeinproduction
+      - JWT_EXPIRE=30d
+      - AI_SERVICE_URL=http://ai-service:8000
+      - FRONTEND_URL=http://localhost
+    depends_on:
+      - mongodb
+      - ai-service
+    volumes:
+      - backend-uploads:/usr/src/app/uploads
+    networks:
+      - sjp-network
+
+  frontend:
+    build: ./frontend
+    container_name: sjp-frontend
+    ports:
+      - "80:80"
+    environment:
+      - VITE_API_URL=http://localhost:5000/api
+    depends_on:
+      - backend
+    networks:
+      - sjp-network
+
+volumes:
+  mongo-data:
+  backend-uploads:
+
+networks:
+  sjp-network:
+    driver: bridge
