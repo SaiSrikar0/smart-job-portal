@@ -2,9 +2,11 @@
 
 Connecting talent with opportunities using next-generation NLP semantic matching, real-time analytics, and an integrated AI Copilot interface.
 
-[![Aesthetic Dashboard](https://img.shields.io/badge/UI--Design-Premium-blueviolet?style=for-the-badge)](http://localhost/)
+[![Live Web Application](https://img.shields.io/badge/Live--Demo-Vercel-blueviolet?style=for-the-badge)](https://smart-job-portal-rho.vercel.app/)
 [![FastAPI Service](https://img.shields.io/badge/AI--Service-FastAPI-green?style=for-the-badge)](http://localhost:8000/docs)
 [![Database](https://img.shields.io/badge/Database-MongoDB-brightgreen?style=for-the-badge)](http://localhost:27017)
+
+🌐 **Live Application URL**: [https://smart-job-portal-rho.vercel.app/](https://smart-job-portal-rho.vercel.app/)
 
 ---
 
