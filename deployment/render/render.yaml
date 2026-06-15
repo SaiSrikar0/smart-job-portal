@@ -1,0 +1,48 @@
+services:
+  # Express Backend API Service
+  - type: web
+    name: smart-job-portal-backend
+    env: node
+    plan: starter
+    buildCommand: npm install && cd backend && npm install
+    startCommand: cd backend && node server.js
+    envVars:
+      - key: PORT
+        value: 5000
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: AI_SERVICE_URL
+        value: http://smart-job-portal-ai:8000
+      - key: NODE_ENV
+        value: production
+
+  # AI Copilot FastAPI Service
+  - type: web
+    name: smart-job-portal-ai
+    env: python
+    plan: starter
+    buildCommand: cd ai-service && pip install -r requirements/prod.txt && python -m spacy download en_core_web_sm
+    startCommand: cd ai-service && gunicorn app.main:app -w 4 -k uvicorn.workers.UvicornWorker -b 0.0.0.0:8000
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: BACKEND_URL
+        value: http://smart-job-portal-backend:5000
+
+  # React Frontend (Static Site Hosting)
+  - type: web
+    name: smart-job-portal-frontend
+    env: static
+    plan: free
+    buildCommand: cd frontend && npm install && npm run build
+    publishPath: frontend/dist
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

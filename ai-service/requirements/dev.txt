@@ -1,0 +1,9 @@
+-r base.txt
+
+# Development Tools
+pytest
+pytest-cov
+black
+flake8
+mypy
+httpx

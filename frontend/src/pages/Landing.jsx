@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Container, Typography, Button, Grid, Card, CardContent, Stack, Tab, Tabs, Accordion, AccordionSummary, AccordionDetails, Avatar, Chip, LinearProgress } from '@mui/material';
+import { Box, Container, Typography, Button, Grid, Card, CardContent, Stack, Tab, Tabs, Accordion, AccordionSummary, AccordionDetails, Avatar, Chip, LinearProgress, Divider } from '@mui/material';
 import { ArrowForward, Check, Add, AutoAwesome, UploadFile, Assessment, Psychology, School, Timeline, TrendingUp, SmartToy, PlayArrow } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';

@@ -156,7 +156,7 @@ const Dashboard = () => {
     setLoadingJobs(true);
     try {
       const skillsArray = skillsInput.split(',').map(s => s.trim()).filter(Boolean);
-      await api.put('/auth/profile', {
+      await api.put('/profiles/candidate', {
         headline,
         summary,
         skills: skillsArray,

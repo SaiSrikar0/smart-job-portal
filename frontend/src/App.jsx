@@ -3,7 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { ThemeProvider, CssBaseline, Box, Toolbar } from '@mui/material';
 import theme from './theme';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import ProtectedRoute from './components/ProtectedRoute';
+import ProtectedRoute from './components/common/ProtectedRoute';
 
 // Import Pages
 import Landing from './pages/Landing';
@@ -30,9 +30,9 @@ import InterviewPrep from './pages/InterviewPrep';
 import RecruiterAnalytics from './pages/RecruiterAnalytics';
 
 // Layout Components
-import Navbar from './components/Navbar';
-import Sidebar from './components/Sidebar';
-import AICopilot from './components/AICopilot';
+import Navbar from './components/common/Navbar';
+import Sidebar from './components/common/Sidebar';
+import AICopilot from './components/copilot/AICopilot';
 
 const AppContent = () => {
   const { user } = useAuth();
