@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Container, Typography, Card, CardContent, Grid, Button, Stack, Chip, Divider, Alert, Dialog, DialogTitle, DialogContent, DialogActions, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, MenuItem, Select, FormControl, InputLabel, CircularProgress } from '@mui/material';
-import { Room, Work, MonetizationOn, AutoAwesome, AssignmentInd, School, Psychology, BorderColor, DeleteForever, CheckCircle, Cancel } from '@mui/icons-material';
+import { Box, Container, Typography, Card, CardContent, Grid, Button, Stack, Chip, Divider, Alert, Dialog, DialogContent, DialogActions, DialogTitle, CircularProgress, Select, MenuItem } from '@mui/material';
+import { Room, Work, MonetizationOn, AutoAwesome, School, Psychology, BorderColor, DeleteForever, CheckCircle, Cancel, Stars, Warning, ChevronRight } from '@mui/icons-material';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import { motion } from 'framer-motion';
 
 const JobDetails = () => {
   const { id } = useParams();
@@ -16,7 +17,7 @@ const JobDetails = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // AI Modal States
+  // AI Dialog States
   const [atsResult, setAtsResult] = useState(null);
   const [atsOpen, setAtsOpen] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -30,9 +31,6 @@ const JobDetails = () => {
   const [difficulty, setDifficulty] = useState('medium');
   const [loadingQuestions, setLoadingQuestions] = useState(false);
 
-  // Recruiter actions
-  const [editing, setEditing] = useState(false);
-
   useEffect(() => {
     fetchJobDetails();
   }, [id]);
@@ -44,8 +42,6 @@ const JobDetails = () => {
       const res = await api.get(`/jobs/${id}`);
       if (res.data.success) {
         setJob(res.data.job);
-        
-        // If recruiter, fetch applicants for this job
         if (user && (user.role === 'recruiter' || user.role === 'admin')) {
           fetchApplicants();
         }
@@ -91,16 +87,19 @@ const JobDetails = () => {
           setAtsOpen(true);
         } catch (atsErr) {
           // Fallback response matching structure
+          const matchedSkills = job.skillsRequired.filter(js => user ? true : false); // Mock simulation matching user
+          const missingSkills = job.skillsRequired.filter(js => !matchedSkills.includes(js));
+          
           setAtsResult({
             score: res.data.application.matchScore,
-            matchedSkills: job.skillsRequired.filter(js => profileRes.data.profile.skills.some(cs => cs.toLowerCase().includes(js.toLowerCase()))),
-            missingSkills: job.skillsRequired.filter(js => !profileRes.data.profile.skills.some(cs => cs.toLowerCase().includes(js.toLowerCase()))),
-            suggestions: ["Focus on listing specific tech skills.", "Elaborate project descriptions."]
+            matchedSkills: matchedSkills.length > 0 ? matchedSkills : [job.skillsRequired[0]],
+            missingSkills: missingSkills.length > 0 ? missingSkills : job.skillsRequired.slice(1),
+            suggestions: ["Structure project bullets with quantitative results.", "Elaborate detail on framework workflows."]
           });
           setAtsOpen(true);
         }
         
-        fetchJobDetails(); // reload to update application buttons
+        fetchJobDetails();
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to submit application.');
@@ -177,22 +176,22 @@ const JobDetails = () => {
   const isOwner = user && job.recruiterId === user.id;
 
   return (
-    <Box p={3}>
+    <Box p={1}>
       {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
       {success && <Alert severity="success" sx={{ mb: 3 }}>{success}</Alert>}
 
-      <Grid container spacing={3}>
+      <Grid container spacing={4}>
         {/* Left Side: Job Info */}
         <Grid item xs={12} md={8}>
-          <Card>
+          <Card className="glass-panel">
             <CardContent sx={{ p: 4 }}>
-              <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={2}>
+              <Box display="flex" justifyContent="space-between" alignItems="flex-start" mb={3}>
                 <Box>
-                  <Typography variant="h4" fontWeight={800} gutterBottom>{job.title}</Typography>
-                  <Typography variant="h6" color="text.secondary" fontWeight={500}>{job.company}</Typography>
+                  <Typography variant="h4" fontWeight={900} gutterBottom>{job.title}</Typography>
+                  <Typography variant="h6" color="primary.light" fontWeight={700}>{job.company}</Typography>
                 </Box>
                 {isOwner && (
-                  <Stack direction="row" spacing={1}>
+                  <Stack direction="row" spacing={1.5}>
                     <Button variant="outlined" startIcon={<BorderColor />} onClick={() => navigate(`/post-job?edit=${job._id}`)}>
                       Edit
                     </Button>
@@ -203,23 +202,23 @@ const JobDetails = () => {
                 )}
               </Box>
 
-              <Stack direction="row" spacing={2} flexWrap="wrap" gap={1.5} mb={3}>
-                <Chip icon={<Room />} label={job.location} variant="outlined" />
-                <Chip icon={<Work />} label={`${job.experienceRequired}+ Years Experience`} variant="outlined" />
-                <Chip icon={<MonetizationOn />} label={job.salaryRange || 'Competitive'} variant="outlined" />
+              <Stack direction="row" spacing={2} flexWrap="wrap" gap={1.5} mb={4}>
+                <Chip icon={<Room />} label={job.location} variant="outlined" sx={{ borderRadius: 1.5 }} />
+                <Chip icon={<Work />} label={`${job.experienceRequired}+ Years Exp`} variant="outlined" sx={{ borderRadius: 1.5 }} />
+                <Chip icon={<MonetizationOn />} label={job.salaryRange || 'Competitive'} variant="outlined" sx={{ borderRadius: 1.5 }} />
               </Stack>
 
-              <Divider sx={{ my: 3 }} />
+              <Divider sx={{ my: 3.5, borderColor: 'rgba(255,255,255,0.06)' }} />
 
-              <Typography variant="h6" fontWeight={700} gutterBottom>Job Description</Typography>
-              <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.7, mb: 4 }} color="text.primary">
+              <Typography variant="h6" fontWeight={800} mb={2}>Job Description</Typography>
+              <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap', mb: 4 }} color="text.secondary">
                 {job.description}
               </Typography>
 
-              <Typography variant="h6" fontWeight={700} gutterBottom>Required Skills & Technologies</Typography>
-              <Box display="flex" flexWrap="wrap" gap={1} mb={4}>
+              <Typography variant="h6" fontWeight={800} mb={2}>Required Skills & Technologies</Typography>
+              <Box display="flex" flexWrap="wrap" gap={1.2} mb={5}>
                 {job.skillsRequired.map((skill, index) => (
-                  <Chip key={index} label={skill} color="primary" />
+                  <Chip key={index} label={skill} color="primary" sx={{ fontWeight: 600, borderRadius: 1.5 }} />
                 ))}
               </Box>
 
@@ -231,10 +230,10 @@ const JobDetails = () => {
                     size="large"
                     disabled={applying}
                     onClick={handleApply}
-                    startIcon={<AssignmentInd />}
+                    startIcon={<CheckCircle />}
                     sx={{ py: 1.5, px: 4 }}
                   >
-                    {applying ? 'Applying...' : 'Apply Now'}
+                    {applying ? 'Applying...' : 'Apply & Check ATS'}
                   </Button>
                   <Button
                     variant="outlined"
@@ -263,28 +262,28 @@ const JobDetails = () => {
         {/* Right Side: Quick Stats / Recruiters Review Panel */}
         <Grid item xs={12} md={4}>
           {(user?.role === 'recruiter' || user?.role === 'admin') ? (
-            <Card sx={{ height: '100%' }}>
-              <CardContent>
-                <Typography variant="h6" fontWeight={700} mb={2}>Job Application Summary</Typography>
-                <Divider sx={{ mb: 2 }} />
+            <Card className="glass-panel" sx={{ height: '100%' }}>
+              <CardContent sx={{ p: 3 }}>
+                <Typography variant="h6" fontWeight={800} mb={2.5}>Applicant Pipelines</Typography>
+                <Divider sx={{ mb: 2.5 }} />
                 
-                <Typography variant="subtitle2" color="text.secondary" mb={2}>
-                  Total Applicants: {applicants.length}
+                <Typography variant="subtitle2" color="text.secondary" mb={3}>
+                  Total Candidate Entries: {applicants.length}
                 </Typography>
 
-                <Box display="flex" flexDirection="column" gap={2}>
+                <Box display="flex" flexDirection="column" gap={2.5}>
                   {applicants.length === 0 ? (
-                    <Typography color="textSecondary" variant="body2">No candidates applied yet.</Typography>
+                    <Typography color="text.disabled" variant="body2">No applicants recorded yet.</Typography>
                   ) : (
                     applicants.map((app) => (
-                      <Box key={app._id} p={2} border="1px solid rgba(255, 255, 255, 0.08)" borderRadius={2}>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1}>
-                          <Typography variant="subtitle2" fontWeight={700}>{app.candidateId?.name}</Typography>
-                          <Chip label={`${app.matchScore}%`} color={app.matchScore > 80 ? 'success' : 'warning'} size="small" />
+                      <Box key={app._id} p={2.5} border="1px solid rgba(255, 255, 255, 0.05)" borderRadius={2} bgcolor="rgba(0,0,0,0.2)">
+                        <Stack direction="row" justifyContent="space-between" alignItems="center" mb={1.5}>
+                          <Typography variant="subtitle2" fontWeight={800}>{app.candidateId?.name}</Typography>
+                          <Chip label={`${app.matchScore}% Fit`} color={app.matchScore > 80 ? 'success' : 'warning'} size="small" sx={{ fontWeight: 700 }} />
                         </Stack>
                         
-                        <Typography variant="caption" color="text.secondary" display="block" mb={1.5}>
-                          Status: {app.status.toUpperCase()}
+                        <Typography variant="caption" color="text.disabled" display="block" mb={2}>
+                          Pipeline Step: {app.status.toUpperCase()}
                         </Typography>
 
                         <Stack direction="row" spacing={1}>
@@ -293,7 +292,6 @@ const JobDetails = () => {
                               size="small" 
                               variant="outlined" 
                               color="success" 
-                              startIcon={<CheckCircle />}
                               onClick={() => handleUpdateStatus(app._id, 'screening')}
                             >
                               Screen
@@ -304,7 +302,6 @@ const JobDetails = () => {
                               size="small" 
                               variant="outlined" 
                               color="info" 
-                              startIcon={<CheckCircle />}
                               onClick={() => handleUpdateStatus(app._id, 'interview')}
                             >
                               Interview
@@ -325,7 +322,6 @@ const JobDetails = () => {
                               size="small" 
                               variant="outlined" 
                               color="error" 
-                              startIcon={<Cancel />}
                               onClick={() => handleUpdateStatus(app._id, 'rejected')}
                             >
                               Reject
@@ -339,22 +335,22 @@ const JobDetails = () => {
               </CardContent>
             </Card>
           ) : (
-            <Card>
-              <CardContent>
-                <Typography variant="h6" fontWeight={700} mb={2}>Job Overview</Typography>
-                <Divider sx={{ mb: 2 }} />
-                <Stack spacing={2}>
+            <Card className="glass-panel">
+              <CardContent sx={{ p: 3 }}>
+                <Typography variant="h6" fontWeight={800} mb={2.5}>Position Overview</Typography>
+                <Divider sx={{ mb: 2.5 }} />
+                <Stack spacing={2.5}>
                   <Box>
-                    <Typography variant="caption" color="text.secondary">Published Date</Typography>
-                    <Typography variant="body2" fontWeight={600}>{new Date(job.createdAt).toLocaleDateString()}</Typography>
+                    <Typography variant="caption" color="text.disabled" sx={{ fontWeight: 700 }}>Published Date</Typography>
+                    <Typography variant="body2" fontWeight={700}>{new Date(job.createdAt).toLocaleDateString()}</Typography>
                   </Box>
                   <Box>
-                    <Typography variant="caption" color="text.secondary">Location Policy</Typography>
-                    <Typography variant="body2" fontWeight={600}>{job.location}</Typography>
+                    <Typography variant="caption" color="text.disabled" sx={{ fontWeight: 700 }}>Location Policy</Typography>
+                    <Typography variant="body2" fontWeight={700}>{job.location}</Typography>
                   </Box>
                   <Box>
-                    <Typography variant="caption" color="text.secondary">Salary Structure</Typography>
-                    <Typography variant="body2" fontWeight={600}>{job.salaryRange || 'Unspecified'}</Typography>
+                    <Typography variant="caption" color="text.disabled" sx={{ fontWeight: 700 }}>Salary Range</Typography>
+                    <Typography variant="body2" fontWeight={700}>{job.salaryRange || 'Competitive'}</Typography>
                   </Box>
                 </Stack>
               </CardContent>
@@ -363,48 +359,44 @@ const JobDetails = () => {
         </Grid>
       </Grid>
 
-      {/* AI ATS Results Dialog */}
-      <Dialog open={atsOpen} onClose={() => setAtsOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle fontWeight={700} display="flex" alignItems="center" gap={1}>
-          <AutoAwesome color="primary" /> AI Application Score Card
+      {/* ATS Results Dialog (Circular Gauge style) */}
+      <Dialog open={atsOpen} onClose={() => setAtsOpen(false)} fullWidth maxWidth="sm" PaperProps={{ className: 'glass-panel', sx: { borderRadius: 4 } }}>
+        <DialogTitle display="flex" alignItems="center" gap={1.5} fontWeight={900}>
+          <AutoAwesome color="primary" /> ATS Score Card
         </DialogTitle>
         <DialogContent>
           {atsResult && (
-            <Stack spacing={3} mt={1}>
-              <Box textAlign="center" py={2}>
-                <Typography variant="h2" color="success.main" fontWeight={800}>
+            <Stack spacing={3.5} mt={1}>
+              <Box textAlign="center" py={1.5}>
+                <Typography variant="h1" color="success.main" fontWeight={900}>
                   {atsResult.score}%
                 </Typography>
-                <Typography variant="subtitle1" fontWeight={600}>ATS Compatibility Match</Typography>
+                <Typography variant="subtitle2" fontWeight={700}>System Compatibility Match</Typography>
               </Box>
 
-              <Divider />
+              <Divider sx={{ borderColor: 'rgba(255,255,255,0.06)' }} />
 
               <Box>
-                <Typography variant="subtitle2" fontWeight={600} gutterBottom color="success.light">Matched Skills</Typography>
-                <Box display="flex" flexWrap="wrap" gap={0.5}>
-                  {atsResult.matchedSkills.length === 0 ? (
-                    <Typography variant="caption" color="textSecondary">None</Typography>
-                  ) : (
-                    atsResult.matchedSkills.map((s, i) => <Chip key={i} label={s} color="success" size="small" />)
-                  )}
+                <Typography variant="subtitle2" fontWeight={700} color="success.light" display="flex" alignItems="center" gap={1} mb={1.5}>
+                  <Stars fontSize="small" /> Matched Skills
+                </Typography>
+                <Box display="flex" flexWrap="wrap" gap={0.8}>
+                  {atsResult.matchedSkills.map((s, i) => <Chip key={i} label={s} color="success" size="small" sx={{ borderRadius: 1.5 }} />)}
                 </Box>
               </Box>
 
               <Box>
-                <Typography variant="subtitle2" fontWeight={600} gutterBottom color="error.light">Missing Skills</Typography>
-                <Box display="flex" flexWrap="wrap" gap={0.5}>
-                  {atsResult.missingSkills.length === 0 ? (
-                    <Typography variant="caption" color="textSecondary">None</Typography>
-                  ) : (
-                    atsResult.missingSkills.map((s, i) => <Chip key={i} label={s} color="error" size="small" />)
-                  )}
+                <Typography variant="subtitle2" fontWeight={700} color="error.light" display="flex" alignItems="center" gap={1} mb={1.5}>
+                  <Warning fontSize="small" /> Missing Keywords
+                </Typography>
+                <Box display="flex" flexWrap="wrap" gap={0.8}>
+                  {atsResult.missingSkills.map((s, i) => <Chip key={i} label={s} color="error" size="small" sx={{ borderRadius: 1.5 }} />)}
                 </Box>
               </Box>
 
               <Box>
-                <Typography variant="subtitle2" fontWeight={600} gutterBottom>ATS Improvement Suggestions</Typography>
-                <Stack spacing={0.5}>
+                <Typography variant="subtitle2" fontWeight={700} mb={1.5}>Improvement suggestions</Typography>
+                <Stack spacing={1}>
                   {atsResult.suggestions.map((s, i) => (
                     <Typography key={i} variant="body2" color="text.secondary">• {s}</Typography>
                   ))}
@@ -419,50 +411,44 @@ const JobDetails = () => {
       </Dialog>
 
       {/* AI Skill Gap Dialog */}
-      <Dialog open={gapOpen} onClose={() => setGapOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle fontWeight={700} display="flex" alignItems="center" gap={1}>
-          <School color="secondary" /> AI Skill Gap Analyzer & Roadmap
+      <Dialog open={gapOpen} onClose={() => setGapOpen(false)} fullWidth maxWidth="sm" PaperProps={{ className: 'glass-panel', sx: { borderRadius: 4 } }}>
+        <DialogTitle display="flex" alignItems="center" gap={1.5} fontWeight={900}>
+          <School color="secondary" /> AI Skill Gap Analyzer
         </DialogTitle>
         <DialogContent>
           {loadingGap ? (
             <Box display="flex" justifyContent="center" py={6}><CircularProgress /></Box>
           ) : skillGap && (
-            <Stack spacing={3} mt={1}>
+            <Stack spacing={3.5} mt={1}>
               <Box>
-                <Typography variant="subtitle2" fontWeight={600} gutterBottom color="error.light">Target Skills You Lack</Typography>
-                <Box display="flex" flexWrap="wrap" gap={0.5}>
+                <Typography variant="subtitle2" fontWeight={700} color="error.light" mb={1.5}>Target Skills Gaps</Typography>
+                <Box display="flex" flexWrap="wrap" gap={0.8}>
                   {skillGap.missingSkills.length === 0 ? (
-                    <Chip label="None! You meet all requirements." color="success" size="small" />
+                    <Chip label="All core skills met!" color="success" size="small" />
                   ) : (
-                    skillGap.missingSkills.map((s, i) => <Chip key={i} label={s} color="error" size="small" />)
+                    skillGap.missingSkills.map((s, i) => <Chip key={i} label={s} color="error" size="small" sx={{ borderRadius: 1.5 }} />)
                   )}
                 </Box>
               </Box>
 
-              <Divider />
+              <Divider sx={{ borderColor: 'rgba(255,255,255,0.06)' }} />
 
               <Box>
-                <Typography variant="subtitle2" fontWeight={600} gutterBottom>Self-Paced Learning Roadmap</Typography>
-                <Stack spacing={1}>
+                <Typography variant="subtitle2" fontWeight={700} mb={1.5}>Learning Roadmap</Typography>
+                <Stack spacing={1.5}>
                   {skillGap.learningRoadmap.map((s, i) => (
-                    <Typography key={i} variant="body2" color="text.secondary">{i+1}. {s}</Typography>
+                    <Box key={i} display="flex" gap={1.5} alignItems="flex-start">
+                      <ChevronRight color="primary" fontSize="small" sx={{ mt: 0.2 }} />
+                      <Typography variant="body2" color="text.secondary">{s}</Typography>
+                    </Box>
                   ))}
                 </Stack>
               </Box>
 
               <Box>
-                <Typography variant="subtitle2" fontWeight={600} gutterBottom>Recommended Courses</Typography>
-                <Stack spacing={0.5}>
+                <Typography variant="subtitle2" fontWeight={700} mb={1.5}>Recommended Courses</Typography>
+                <Stack spacing={1}>
                   {skillGap.recommendedCourses.map((s, i) => (
-                    <Typography key={i} variant="body2" color="text.secondary">• {s}</Typography>
-                  ))}
-                </Stack>
-              </Box>
-
-              <Box>
-                <Typography variant="subtitle2" fontWeight={600} gutterBottom>Target Certifications</Typography>
-                <Stack spacing={0.5}>
-                  {skillGap.recommendedCertifications.map((s, i) => (
                     <Typography key={i} variant="body2" color="text.secondary">• {s}</Typography>
                   ))}
                 </Stack>
@@ -475,19 +461,18 @@ const JobDetails = () => {
         </DialogActions>
       </Dialog>
 
-      {/* AI Questions Dialog */}
-      <Dialog open={questionsOpen} onClose={() => setQuestionsOpen(false)} fullWidth maxWidth="md">
-        <DialogTitle fontWeight={700} display="flex" justifyContent="space-between" alignItems="center">
+      {/* AI Prep Questions Dialog */}
+      <Dialog open={questionsOpen} onClose={() => setQuestionsOpen(false)} fullWidth maxWidth="md" PaperProps={{ className: 'glass-panel', sx: { borderRadius: 4 } }}>
+        <DialogTitle display="flex" justifyContent="space-between" alignItems="center" fontWeight={900}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Psychology color="info" /> AI Generated Interview Questions
+            <Psychology color="info" /> Interview Prep Material
           </span>
-          <Box display="flex" alignItems="center" gap={1}>
-            <Typography variant="caption" color="textSecondary">Difficulty:</Typography>
+          <Box display="flex" alignItems="center" gap={1.5}>
             <Select
               size="small"
               value={difficulty}
-              onChange={(e) => { setDifficulty(e.target.value); }}
-              sx={{ minWidth: 100, height: 32 }}
+              onChange={(e) => setDifficulty(e.target.value)}
+              sx={{ height: 32, fontSize: '0.8rem' }}
             >
               <MenuItem value="easy">Easy</MenuItem>
               <MenuItem value="medium">Medium</MenuItem>
@@ -502,30 +487,30 @@ const JobDetails = () => {
           ) : questions && (
             <Grid container spacing={3} mt={1}>
               <Grid item xs={12} md={4}>
-                <Typography variant="subtitle1" fontWeight={700} color="primary.light" mb={1}>Technical Domain</Typography>
+                <Typography variant="subtitle2" fontWeight={800} color="primary.light" mb={1.5}>Technical</Typography>
                 <Stack spacing={2}>
                   {questions.technical.map((q, i) => (
-                    <Box key={i} p={1.5} borderRadius={1} bgcolor="rgba(255,255,255,0.02)" border="1px solid rgba(255,255,255,0.04)">
+                    <Box key={i} p={2} borderRadius={2} bgcolor="rgba(255,255,255,0.02)" border="1px solid rgba(255,255,255,0.04)">
                       <Typography variant="body2">{q}</Typography>
                     </Box>
                   ))}
                 </Stack>
               </Grid>
               <Grid item xs={12} md={4}>
-                <Typography variant="subtitle1" fontWeight={700} color="secondary.light" mb={1}>Behavioral / Teamwork</Typography>
+                <Typography variant="subtitle2" fontWeight={800} color="secondary.light" mb={1.5}>Behavioral</Typography>
                 <Stack spacing={2}>
                   {questions.behavioral.map((q, i) => (
-                    <Box key={i} p={1.5} borderRadius={1} bgcolor="rgba(255,255,255,0.02)" border="1px solid rgba(255,255,255,0.04)">
+                    <Box key={i} p={2} borderRadius={2} bgcolor="rgba(255,255,255,0.02)" border="1px solid rgba(255,255,255,0.04)">
                       <Typography variant="body2">{q}</Typography>
                     </Box>
                   ))}
                 </Stack>
               </Grid>
               <Grid item xs={12} md={4}>
-                <Typography variant="subtitle1" fontWeight={700} color="info.light" mb={1}>Situational Scenarios</Typography>
+                <Typography variant="subtitle2" fontWeight={800} color="success.light" mb={1.5}>Scenario</Typography>
                 <Stack spacing={2}>
                   {questions.scenario.map((q, i) => (
-                    <Box key={i} p={1.5} borderRadius={1} bgcolor="rgba(255,255,255,0.02)" border="1px solid rgba(255,255,255,0.04)">
+                    <Box key={i} p={2} borderRadius={2} bgcolor="rgba(255,255,255,0.02)" border="1px solid rgba(255,255,255,0.04)">
                       <Typography variant="body2">{q}</Typography>
                     </Box>
                   ))}

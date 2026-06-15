@@ -1,0 +1,11 @@
+{
+  "name": "smart-job-portal-root",
+  "version": "1.0.0",
+  "description": "Orchestration scripts for Smart Job Portal",
+  "scripts": {
+    "docker:up": "docker-compose up -d --build",
+    "docker:down": "docker-compose down",
+    "open": "node open-browser.js",
+    "start": "npm run docker:up && npm run open"
+  }
+}

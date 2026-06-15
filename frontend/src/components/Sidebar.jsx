@@ -11,14 +11,18 @@ import {
   Work, 
   Group, 
   Analytics, 
-  Gavel 
+  Gavel,
+  Assessment,
+  School,
+  Psychology,
+  SmartToy
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 const drawerWidth = 240;
 
-const Sidebar = ({ open, variant = 'persistent' }) => {
+const Sidebar = ({ open, variant = 'persistent', onToggleCopilot }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -31,10 +35,13 @@ const Sidebar = ({ open, variant = 'persistent' }) => {
       case 'candidate':
         return [
           { text: 'Dashboard', icon: <Dashboard />, path: '/dashboard' },
-          { text: 'My Profile', icon: <Person />, path: '/profile' },
           { text: 'Search Jobs', icon: <Search />, path: '/jobs' },
+          { text: 'ATS Analyzer', icon: <Assessment />, path: '/ats-analyzer' },
+          { text: 'Resume Intelligence', icon: <School />, path: '/resume-intelligence' },
+          { text: 'Interview Prep', icon: <Psychology />, path: '/interview-prep' },
           { text: 'Applications', icon: <Assignment />, path: '/applications' },
-          { text: 'Notifications', icon: <Notifications />, path: '/notifications' },
+          { text: 'AI Copilot', icon: <SmartToy />, action: onToggleCopilot },
+          { text: 'My Profile', icon: <Person />, path: '/profile' },
           { text: 'Settings', icon: <Settings />, path: '/settings' },
         ];
       case 'recruiter':
@@ -42,8 +49,8 @@ const Sidebar = ({ open, variant = 'persistent' }) => {
           { text: 'Dashboard', icon: <Dashboard />, path: '/recruiter-dashboard' },
           { text: 'Post a Job', icon: <AddBox />, path: '/post-job' },
           { text: 'Manage Jobs', icon: <Work />, path: '/manage-jobs' },
-          { text: 'Analytics', icon: <Analytics />, path: '/recruiter-analytics' },
-          { text: 'Notifications', icon: <Notifications />, path: '/notifications' },
+          { text: 'Hiring Analytics', icon: <Analytics />, path: '/recruiter-analytics' },
+          { text: 'AI Copilot', icon: <SmartToy />, action: onToggleCopilot },
           { text: 'Settings', icon: <Settings />, path: '/settings' },
         ];
       case 'admin':
@@ -51,7 +58,6 @@ const Sidebar = ({ open, variant = 'persistent' }) => {
           { text: 'Dashboard', icon: <Dashboard />, path: '/admin-dashboard' },
           { text: 'Manage Users', icon: <Group />, path: '/admin-users' },
           { text: 'Moderation', icon: <Gavel />, path: '/admin-jobs' },
-          { text: 'Notifications', icon: <Notifications />, path: '/notifications' },
           { text: 'Settings', icon: <Settings />, path: '/settings' },
         ];
       default:
@@ -66,45 +72,68 @@ const Sidebar = ({ open, variant = 'persistent' }) => {
       {/* Space for the Toolbar overlay */}
       <Toolbar sx={{ height: 64 }} />
       
-      <Box p={2} display="flex" flexDirection="column" alignItems="center">
+      <Box p={2.5} display="flex" flexDirection="column" alignItems="center">
         <Chip 
           label={user.role.toUpperCase()} 
           color={user.role === 'admin' ? 'error' : user.role === 'recruiter' ? 'secondary' : 'primary'} 
           size="small" 
-          fontWeight={700}
-          sx={{ mb: 1, letterSpacing: '0.05em' }}
+          sx={{ 
+            fontWeight: 800, 
+            letterSpacing: '0.08em',
+            fontSize: '0.7rem',
+            px: 1,
+            py: 0.5,
+            border: '1px solid rgba(255,255,255,0.06)'
+          }}
         />
       </Box>
-      <Divider />
+      <Divider sx={{ borderColor: 'rgba(255, 255, 255, 0.04)' }} />
       
-      <List>
+      <List sx={{ px: 1.5, py: 2 }}>
         {menuItems.map((item) => {
-          const isSelected = location.pathname === item.path;
+          const isSelected = item.path && location.pathname === item.path;
           return (
             <ListItem key={item.text} disablePadding>
               <ListItemButton
-                onClick={() => navigate(item.path)}
+                onClick={item.action ? item.action : () => navigate(item.path)}
                 selected={isSelected}
                 sx={{
-                  mx: 1,
-                  borderRadius: 1,
-                  mb: 0.5,
+                  borderRadius: 2,
+                  mb: 0.75,
+                  py: 1,
+                  px: 1.5,
+                  transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
                   '&.Mui-selected': {
-                    backgroundColor: 'rgba(99, 102, 241, 0.12)',
-                    color: '#818cf8',
+                    backgroundColor: 'rgba(139, 92, 246, 0.08)',
+                    color: '#A78BFA',
+                    border: '1px solid rgba(139, 92, 246, 0.15)',
                     '&:hover': {
-                      backgroundColor: 'rgba(99, 102, 241, 0.18)',
+                      backgroundColor: 'rgba(139, 92, 246, 0.12)',
                     },
                     '& .MuiListItemIcon-root': {
-                      color: '#818cf8',
+                      color: '#A78BFA',
                     },
                   },
+                  '&:hover': {
+                    backgroundColor: 'rgba(255, 255, 255, 0.02)',
+                    color: '#FFFFFF',
+                    '& .MuiListItemIcon-root': {
+                      color: '#FFFFFF',
+                    }
+                  }
                 }}
               >
-                <ListItemIcon sx={{ minWidth: 40, color: isSelected ? '#818cf8' : 'text.secondary' }}>
+                <ListItemIcon sx={{ minWidth: 36, color: isSelected ? '#A78BFA' : 'text.disabled', transition: 'color 0.2s' }}>
                   {item.icon}
                 </ListItemIcon>
-                <ListItemText primary={item.text} primaryTypographyProps={{ fontSize: '0.9rem', fontWeight: isSelected ? 600 : 500 }} />
+                <ListItemText 
+                  primary={item.text} 
+                  primaryTypographyProps={{ 
+                    fontSize: '0.875rem', 
+                    fontWeight: isSelected ? 700 : 500,
+                    letterSpacing: '-0.01em'
+                  }} 
+                />
               </ListItemButton>
             </ListItem>
           );
@@ -123,8 +152,8 @@ const Sidebar = ({ open, variant = 'persistent' }) => {
         [`& .MuiDrawer-paper`]: { 
           width: drawerWidth, 
           boxSizing: 'border-box', 
-          backgroundColor: '#111827',
-          borderRight: '1px solid rgba(255, 255, 255, 0.08)'
+          backgroundColor: '#070A13', // Deep slate sidebar background
+          borderRight: '1px solid rgba(255, 255, 255, 0.04)'
         },
       }}
     >

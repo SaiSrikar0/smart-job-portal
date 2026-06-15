@@ -23,22 +23,35 @@ import ManageJobs from './pages/ManageJobs';
 import AdminUsers from './pages/AdminUsers';
 import AdminJobs from './pages/AdminJobs';
 
+// New Pages
+import ATSAnalyzer from './pages/ATSAnalyzer';
+import ResumeIntelligence from './pages/ResumeIntelligence';
+import InterviewPrep from './pages/InterviewPrep';
+import RecruiterAnalytics from './pages/RecruiterAnalytics';
+
 // Layout Components
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
+import AICopilot from './components/AICopilot';
 
 const AppContent = () => {
   const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [copilotOpen, setCopilotOpen] = useState(false);
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
 
+  const toggleCopilot = () => {
+    setCopilotOpen(!copilotOpen);
+  };
+
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+      <CssBaseline />
       {user && <Navbar onToggleSidebar={toggleSidebar} />}
-      {user && <Sidebar open={sidebarOpen} />}
+      {user && <Sidebar open={sidebarOpen} onToggleCopilot={toggleCopilot} />}
       
       <Box
         component="main"
@@ -80,6 +93,21 @@ const AppContent = () => {
               <Dashboard />
             </ProtectedRoute>
           } />
+          <Route path="/ats-analyzer" element={
+            <ProtectedRoute allowedRoles={['candidate']}>
+              <ATSAnalyzer />
+            </ProtectedRoute>
+          } />
+          <Route path="/resume-intelligence" element={
+            <ProtectedRoute allowedRoles={['candidate']}>
+              <ResumeIntelligence />
+            </ProtectedRoute>
+          } />
+          <Route path="/interview-prep" element={
+            <ProtectedRoute allowedRoles={['candidate']}>
+              <InterviewPrep />
+            </ProtectedRoute>
+          } />
           <Route path="/applications" element={
             <ProtectedRoute allowedRoles={['candidate']}>
               <Applications />
@@ -100,6 +128,11 @@ const AppContent = () => {
           <Route path="/manage-jobs" element={
             <ProtectedRoute allowedRoles={['recruiter']}>
               <ManageJobs />
+            </ProtectedRoute>
+          } />
+          <Route path="/recruiter-analytics" element={
+            <ProtectedRoute allowedRoles={['recruiter']}>
+              <RecruiterAnalytics />
             </ProtectedRoute>
           } />
 
@@ -151,6 +184,9 @@ const AppContent = () => {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Box>
+
+      {/* Global AI Copilot sliding drawer panel */}
+      {user && <AICopilot open={copilotOpen} onClose={() => setCopilotOpen(false)} />}
     </Box>
   );
 };
@@ -158,7 +194,6 @@ const AppContent = () => {
 function App() {
   return (
     <ThemeProvider theme={theme}>
-      <CssBaseline />
       <AuthProvider>
         <Router>
           <AppContent />

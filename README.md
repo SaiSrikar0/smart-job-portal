@@ -1,113 +1,96 @@
 # Smart Job Portal – Connecting Talent with Opportunities
 
-The **Smart Job Portal** is an AI-powered hiring ecosystem that connects candidates, recruiters, and administrators through a centralized platform. It streamlines profile building, resume parsing, ATS scoring, candidate ranking, and semantic job recommendations.
+[![Aesthetic Dashboard](https://img.shields.io/badge/UI--Design-Premium-blueviolet?style=for-the-badge)](http://localhost/)
+[![FastAPI Service](https://img.shields.io/badge/AI--Service-FastAPI-green?style=for-the-badge)](http://localhost:8000/docs)
+[![Database](https://img.shields.io/badge/Database-MongoDB-brightgreen?style=for-the-badge)](http://localhost:27017)
+
+An AI-powered recruitment ecosystem connecting candidates, recruiters, and administrators through a streamlined, premium dashboard experience. Features include automated resume parsing, semantic job recommendation (Sentence Transformers), ATS alignment scoring, and recruiter candidate-ranking profiles.
 
 ---
 
-## Technical Stack
+## ⚡ Quick Start: Spin Up & Open Website
 
-- **Frontend**: React.js (Vite), React Router, Material UI (MUI), Axios, Recharts, React Hook Form
-- **Backend API Gateway**: Node.js, Express.js, JWT Authentication, Multer, Nodemailer, MongoDB Atlas, Mongoose ODM
-- **AI Microservice**: FastAPI (Python), Sentence Transformers (`all-MiniLM-L6-v2`), spaCy (`en_core_web_sm`), Scikit-Learn, PyPDF2
+You can start the entire portal and automatically open the application in your web browser with a single command. 
+
+> [!TIP]
+> Make sure **Docker Desktop** is running on your machine before executing the commands below.
+
+```bash
+# 1. Install root dependencies (once, to enable launch tools)
+npm install
+
+# 2. Build, launch all containers in background, and auto-open the app
+npm start
+```
+
+This starts all backend microservices, mounts volumes, spins up MongoDB, builds the React frontend, and launches `http://localhost/` in your default browser.
 
 ---
 
-## Key AI Modules
+## 🛠️ Direct Commands to Open the Website
 
-1. **Resume Parser (spaCy + PyPDF2)**: Upload PDF resumes to automatically extract contact info, skills, education, projects, and work experiences.
-2. **ATS Compatibility Engine (Scikit-Learn / Regex)**: Calculates a match score, highlights missing skills, and suggests improvements for job postings.
-3. **Semantic Recommender (Sentence Transformers)**: Scores open jobs against candidate profiles via Cosine Similarity, showing match reasons.
-4. **Composite Candidate Ranker**: Ranks applicants for recruiters based on skill overlap, experience, education matching, and semantic score.
-5. **Skill Gap Analyzer**: Generates target learning roadmaps, recommended certifications, and courses for target jobs.
-6. **AI Interview Prep Generator**: Auto-generates Technical, Behavioral, and Scenario questions based on job parameters and difficulty.
+If you have already started the Docker stack manually via `docker-compose up --build` or want to re-open the portal directly from your terminal, run the appropriate command for your operating system:
+
+| Operating System | Terminal / Shell | Command |
+| :--- | :--- | :--- |
+| **Windows** | PowerShell or CMD | `start http://localhost` |
+| **macOS** | Terminal | `open http://localhost` |
+| **Linux** | Bash / Shell | `xdg-open http://localhost` |
 
 ---
 
-## Folder Directory Structure
+## ⚠️ Important Configuration & Port Mappings
+
+Access the services in your browser using these verified URLs:
+
+| Service Component | Host Access URL | Notes |
+| :--- | :--- | :--- |
+| **Frontend Application** | [http://localhost/](http://localhost/) | Main UI (Candidate & Recruiter portal) |
+| **AI Microservice Status** | [http://localhost:8000/](http://localhost:8000/) | Verify AI Service is online |
+| **AI Swagger API Docs** | [http://localhost:8000/docs](http://localhost:8000/docs) | Interactive Swagger UI API tests |
+| **Backend API Gateway** | [http://localhost:5000/api](http://localhost:5000/api) | Node.js / Express API gateway endpoints |
+
+> [!WARNING]
+> **WSL2 / Windows Host Browser Restriction (ERR_ADDRESS_INVALID)**:
+> Inside the Docker container logs, you might see `Uvicorn running on http://0.0.0.0:8000`.
+> - `0.0.0.0` is a wildcard address used to bind the server inside the container. 
+> - **Do not navigate to `http://0.0.0.0:8000`** in your browser. Browsers on Windows/macOS will fail to route to it. Always use **`http://localhost:8000`** to access the AI service from your host machine.
+
+---
+
+## 📂 Project Architecture
 
 ```
 smart-job-portal/
-├── backend/            # Express.js REST API
-│   ├── config/         # Database and SMTP configs
-│   ├── controllers/    # Controller route logic
-│   ├── middleware/     # Auth, limiter, error handler middlewares
-│   ├── models/         # Mongoose Schemas
-│   ├── routes/         # Router endpoints
-│   ├── uploads/        # Uploaded resumes
-│   └── server.js       # Main server gate
-├── frontend/           # Vite React Client
+├── backend/            # Node.js + Express API Gateway (Port 5000)
+│   ├── config/         # Database and SMTP configuration
+│   ├── controllers/    # Route handler logic
+│   ├── models/         # Mongoose Schema definitions
+│   └── server.js       # Main server entrance
+├── frontend/           # React + Vite Frontend client (Port 80)
 │   ├── src/
-│   │   ├── components/ # Navbar, Sidebar, ProtectedRoute
-│   │   ├── context/    # AuthContext state
+│   │   ├── components/ # Shared layout components (Navbar, Sidebar)
 │   │   ├── pages/      # Dashboards, Profile, Search, Modals
-│   │   ├── services/   # Axios client
-│   │   └── theme.js    # MUI custom theme config
-│   └── index.html      # SEO and Google Fonts
-├── ai-service/         # FastAPI Python Microservice
+│   │   └── services/   # Axios central API configuration
+│   └── index.html      # Document HTML root (Outfit & Inter fonts)
+├── ai-service/         # FastAPI Python AI Microservice (Port 8000)
 │   ├── app/
-│   │   ├── main.py     # Router endpoint mappings
-│   │   ├── parser.py   # PDF text extraction and parsing
-│   │   ├── recommender.py # Embedding similarity calculations
-│   │   └── generator.py# Interview questions databases
+│   │   ├── main.py     # FastAPI endpoints mappings
+│   │   ├── parser.py   # spaCy NLP resume parser
+│   │   └── recommender.py # Cosine embedding calculations
 │   └── requirements.txt
-├── docker-compose.yml  # Orchestrator for local deployment
-├── DOCUMENTATION.md    # API specifications and ER diagrams
-└── README.md
+├── docker-compose.yml  # Local multi-container environment configurations
+├── package.json        # Root npm script orchestration
+└── open-browser.js     # Cross-platform browser launcher script
 ```
 
 ---
 
-## Quick Start Configuration
+## 🧪 Testing & Verification Guide
 
-### Option A: Run with Docker Compose (Recommended)
-Make sure Docker is running on your machine, then execute:
-```bash
-docker-compose up --build
-```
-This builds and launches:
-- **Frontend** at `http://localhost`
-- **Backend API Gateway** at `http://localhost:5000`
-- **FastAPI AI Service** at `http://localhost:8000`
-- **MongoDB** local instance at `http://localhost:27017`
+Follow this walkthrough checklist to try out the system:
 
-### Option B: Local Setup without Docker
-
-#### 1. Setup & Launch AI Microservice (FastAPI)
-```bash
-cd ai-service
-python -m venv venv
-# On Windows
-.\venv\Scripts\activate
-# On Linux/macOS
-source venv/bin/activate
-
-pip install -r requirements.txt
-python -m spacy download en_core_web_sm
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-#### 2. Setup & Launch Backend Server (Node.js)
-Ensure you have a MongoDB instance running locally or use Atlas. Create a `.env` in `backend/` using the `.env.example` template:
-```bash
-cd backend
-npm install
-npm run dev
-```
-
-#### 3. Setup & Launch Frontend client (React Vite)
-Create a `.env` in `frontend/` containing `VITE_API_URL=http://localhost:5000/api`:
-```bash
-cd backend
-npm install
-npm run dev
-```
-Navigate to `http://localhost:5173`.
-
----
-
-## Testing & Verification Strategy
-
-- **Authentication**: Register as a Candidate, then as a Recruiter. Verify role-based dashboard screens.
-- **Resume Parsing**: Go to Candidate profile or dashboard. Upload a resume PDF. Check parsed items (Headline, Skills chips, History).
-- **ATS & Applied**: Click "Search Jobs" as a Candidate. Open any listing. View "Skill Gap Analyzer". Click "Apply". Confirm ATS Score and improvement suggestions dialog.
-- **Applicant Review**: Log in as the Recruiter who posted the job. Click on "Applications". Review candidates sorted by AI ranking score. Change status (e.g. invite to Interview). Confirm database notifications update.
+1. **Authentication**: Register a new **Candidate** account, then register a **Recruiter** account. Notice the customized themes and sidebar options loading based on user roles.
+2. **Resume Parsing**: Navigate to the Candidate Profile. Upload a PDF resume. The AI service will extract contact details, skills, projects, and education directly into form fields.
+3. **ATS Scoring & Job Matching**: Search for open jobs as a Candidate. Open a job details page to trigger the **Skill Gap Analyzer** and view key missing items. Click "Apply" to see your calculated ATS Compatibility Score.
+4. **Recruiter Overview**: Log in as a Recruiter. Open the job listing to view the applicants dashboard. Candidates are ranked automatically by a composite score balancing NLP match quality, years of experience, and degrees.
